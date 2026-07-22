@@ -1,0 +1,50 @@
+EC2 INSTANCE CONFIGURATION
+============================
+
+TIER 2 - APPLICATION SERVERS
+------------------------------
+Instance Type:  t3.micro
+AMI:            ami-014b6cc7cff855325 (Amazon Linux 2)
+Key Pair:       bootcamp-week2-key
+Security Group: app-tier-sg (sg-00a3763952f61920f)
+
+Name              Instance ID              Private IP     AZ            Status
+app-server-1a-1   i-081b058c567eeae23      -              eu-west-3a    healthy
+app-server-1a-2   i-0feb0f837f6753966      10.0.11.x      eu-west-3a    healthy
+app-server-1b-1   i-0e3435ff90ab1c1ce      -              eu-west-3b    healthy
+app-server-1b-2   i-0bc6cabd9dfc5452e      -              eu-west-3b    healthy
+
+Startup script:   app/app-userdata.sh
+Application:      Node.js server (app/server.js), port 80
+Endpoints:        /  (dashboard)
+                  /health  (health check, used by ALB target group)
+                  /api/stats  (JSON API)
+
+
+TIER 3 - DATABASE (PLACEHOLDER)
+----------------------------------
+Instance Type:   t3.micro
+AMI:             ami-014b6cc7cff855325 (Amazon Linux 2)
+Key Pair:        bootcamp-week2-key
+Security Group:  data-tier-sg (sg-0a485d1b70e2043a5)
+
+Name          Instance ID              Private IP     AZ            Status
+database-1a   i-0dd7b7e6a96852f20      10.0.21.10     eu-west-3a    running
+
+Startup script:  app/db-userdata.sh
+Simulated services: TCP listeners on 3306 (MySQL), 5432 (PostgreSQL)
+
+
+NOTES
+-----
+- All app server instances were relaunched multiple times during
+  troubleshooting (see README.md "Troubleshooting Notes" for root causes).
+  IDs above reflect the final, working deployment confirmed healthy in the
+  target group.
+- Instance IDs will differ if instances are terminated/relaunched again;
+  re-run the describe-instances command below to get current values:
+
+  aws ec2 describe-instances \
+    --filters "Name=tag:Tier,Values=app,data" "Name=instance-state-name,Values=running" \
+    --query 'Reservations[].Instances[].{Name:Tags[?Key==`Name`]|[0].Value,ID:InstanceId,IP:PrivateIpAddress,AZ:Placement.AvailabilityZone}' \
+    --output table

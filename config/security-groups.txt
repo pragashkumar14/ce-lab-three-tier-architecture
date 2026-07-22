@@ -1,0 +1,48 @@
+SECURITY GROUP CONFIGURATION
+=============================
+
+alb-sg (Load Balancer Security Group)
+--------------------------------------
+Group ID:    sg-06f8b490ffd4fda36
+VPC:         vpc-06c710976f2944279
+
+Inbound rules:
+  Port 80   TCP   Source: 0.0.0.0/0        (public HTTP)
+  Port 443  TCP   Source: 0.0.0.0/0        (public HTTPS)
+
+
+app-tier-sg (Application Server Security Group)
+-------------------------------------------------
+Group ID:    sg-00a3763952f61920f
+VPC:         vpc-06c710976f2944279
+
+Inbound rules:
+  Port 80   TCP   Source: sg-06f8b490ffd4fda36 (alb-sg)
+  Port 443  TCP   Source: sg-06f8b490ffd4fda36 (alb-sg)
+
+Outbound rules:
+  Port 3306 TCP   Destination: sg-0a485d1b70e2043a5 (data-tier-sg)
+  Port 5432 TCP   Destination: sg-0a485d1b70e2043a5 (data-tier-sg)
+
+
+data-tier-sg (Database Security Group)
+------------------------------------------
+Group ID:    sg-0a485d1b70e2043a5
+VPC:         vpc-06c710976f2944279
+
+Inbound rules:
+  Port 3306 TCP   Source: sg-00a3763952f61920f (app-tier-sg)
+  Port 5432 TCP   Source: sg-00a3763952f61920f (app-tier-sg)
+
+
+CHAIN OF TRUST SUMMARY
+-----------------------
+Internet (0.0.0.0/0)
+   -> alb-sg          [80, 443]
+       -> app-tier-sg  [80, 443 in | 3306, 5432 out]
+           -> data-tier-sg [3306, 5432 in]
+
+No security group in this chain references a raw IP range except alb-sg's
+public-facing inbound rule. All other rules reference security group IDs,
+so access automatically applies to any instance associated with that
+security group, including replacements after termination/relaunch.

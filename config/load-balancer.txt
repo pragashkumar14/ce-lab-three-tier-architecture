@@ -1,0 +1,41 @@
+LOAD BALANCER CONFIGURATION
+==============================
+
+APPLICATION LOAD BALANCER
+---------------------------
+Name:          three-tier-alb
+ARN:           arn:aws:elasticloadbalancing:eu-west-3:033216807267:loadbalancer/app/three-tier-alb/7fe5ed9c2c0e9958
+Scheme:        internet-facing
+Type:          application
+DNS Name:      three-tier-alb-35022730.eu-west-3.elb.amazonaws.com
+Subnets:       public-subnet-1a, public-subnet-1b
+Security Group: alb-sg (sg-06f8b490ffd4fda36)
+
+LISTENER
+--------
+Protocol:  HTTP
+Port:      80
+Default action: forward -> three-tier-app-tg
+
+TARGET GROUP
+------------
+Name:           three-tier-app-tg
+ARN:            arn:aws:elasticloadbalancing:eu-west-3:033216807267:targetgroup/three-tier-app-tg/607b7b71db1d681a
+Protocol:       HTTP
+Port:           80
+Target type:    instance
+VPC:            vpc-06c710976f2944279
+
+Health check:
+  Path:               /health
+  Interval:           30 seconds
+  Healthy threshold:  5
+  Timeout:            5 seconds
+
+Registered targets: 4 (all app-tier EC2 instances, see config/instances.txt)
+Status at last check: all 4 healthy
+
+TEST URL
+--------
+http://three-tier-alb-35022730.eu-west-3.elb.amazonaws.com
+http://three-tier-alb-35022730.eu-west-3.elb.amazonaws.com/api/stats

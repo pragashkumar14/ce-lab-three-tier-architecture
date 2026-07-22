@@ -1,0 +1,41 @@
+VPC AND SUBNET CONFIGURATION
+=============================
+
+VPC
+---
+Name:       bootcamp-vpc
+VPC ID:     vpc-06c710976f2944279
+CIDR:       10.0.0.0/16
+Region:     eu-west-3 (Paris)
+
+SUBNETS
+-------
+Tier 1 - Presentation (Public):
+  public-subnet-1a   10.0.1.0/24    eu-west-3a   subnet-0fab931a61312e45a
+  public-subnet-1b   10.0.2.0/24    eu-west-3b   subnet-036359cd00b37b851
+
+Tier 2 - Application (Private):
+  private-subnet-1a  10.0.11.0/24   eu-west-3a   subnet-0b2c93043b1a6c523
+  private-subnet-1b  10.0.12.0/24   eu-west-3b   subnet-098fe40b47c3b0aef
+
+Tier 3 - Data (Private):
+  data-subnet-1a     10.0.21.0/24   eu-west-3a   subnet-0e85d1aa6beed68b9
+  data-subnet-1b     10.0.22.0/24   eu-west-3b   subnet-0f6e11eaf5ae017ef
+
+ROUTE TABLES
+------------
+public-rt   rtb-0bd772a1ae9cc3d06
+  10.0.0.0/16  -> local
+  0.0.0.0/0    -> Internet Gateway (igw-0c27d8a3e90015451)
+  Associated:  public-subnet-1a, public-subnet-1b
+
+private-rt  rtb-0dc027930af005d4d
+  10.0.0.0/16  -> local
+  0.0.0.0/0    -> NAT Gateway (nat-0267f296f014dcad9)
+  Associated:  private-subnet-1a, private-subnet-1b, data-subnet-1a, data-subnet-1b
+
+NAT GATEWAY
+-----------
+ID:      nat-0267f296f014dcad9
+Subnet:  public-subnet-1a
+State:   available
